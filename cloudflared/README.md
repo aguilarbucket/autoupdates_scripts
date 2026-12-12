@@ -6,6 +6,12 @@ Actualizador en **POSIX sh** para el conector `cloudflared` desplegado con **Doc
 
 > **Alcance:** este proyecto gestiona **exclusivamente el conector `cloudflared`**. No actualiza ni configura servidores web, proxies inversos, aplicaciones, reglas de Cloudflare o el origen del túnel.
 
+### Túneles con CAPTCHA o Access
+
+El modo predeterminado `HEALTH_MODE=https` exige HTTP 200. Para un conector Docker local con red propia y métricas accesibles por loopback, usa `HEALTH_MODE=ready READY_PORT=20241` también en cron. Requiere curl y nsenter en el host con permisos para entrar al espacio de red del conector. Ajusta el puerto según el listener de métricas. No publiques ese puerto.
+
+Ejecuta el script con `--check` para probar el control elegido sin descargar ni recrear el contenedor. En modo ready se exige HTTP 200 en /ready antes y después de actualizar y al recuperar. Este modo sustituye las comprobaciones HTTPS públicas descritas abajo. Verifica aparte la ruta pública, TLS y la aplicación. El último cambio de imagen conserva la anterior como `cloudflared:rollback` (configurable con ROLLBACK_IMAGE).
+
 **¿Primer despliegue?** Consulta [Crear y levantar un túnel por primera vez](#crear-y-levantar-un-túnel-por-primera-vez). **¿El túnel ya funciona?** Puedes pasar a [Instalación del actualizador](#instalación-del-actualizador-solo-para-túneles-existentes). El script `update-cloudflared.sh` **no crea ni inicializa túneles**.
 
 > **Privacidad de ejemplos:** todos los dominios `example.com`, nombres de host, rutas de despliegue y direcciones del segmento `10.0.0.0/8` de esta documentación son **ficticios e ilustrativos**. No representan infraestructura real.
